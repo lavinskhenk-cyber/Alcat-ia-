@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CÚPULA // Acesso Restrito</title>
+    <style>
+        :root {
+            --bg-color: #0a0a0c;
+            --panel-bg: #121318;
+            --accent-green: #00ff66;
+            --accent-red: #ff3333;
+            --text-color: #e0e0e0;
+            --border-color: #222530;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            height: 90vh;
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            border-radius: 6px;
+        }
+
+        /* HEADER */
+        .header {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0d0e12;
+        }
+
+        .header h1 {
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            color: var(--accent-green);
+        }
+
+        .status-badge {
+            font-size: 0.8rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        /* TELA DE AUTENTICAÇÃO */
+        #auth-screen {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 450px;
+            margin: auto;
+            width: 100%;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        select, input, button {
+            background: #000;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 12px;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--accent-green);
+        }
+
+        button {
+            background: var(--accent-green);
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #00cc52;
+        }
+
+        /* TELA DE CHAT */
+        #chat-screen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-body {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 220px;
+            border-right: 1px solid var(--border-color);
+            padding: 15px;
+            background: #0d0e12;
+        }
+
+        .sidebar h3 {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .member-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .member-item {
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #333;
+        }
+
+        .dot.online { background: var(--accent-green); }
+
+        .messages-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .msg {
+            max-width: 70%;
+            padding: 10px 14px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            background: #181a20;
+            border-left: 3px solid #333;
+        }
+
+        .msg.me {
+            align-self: flex-end;
+            border-left: none;
+            border-right: 3px solid var(--accent-green);
+            background: #121f17;
+        }
+
+        .msg .author {
+            font-size: 0.75rem;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .msg .time {
+            font-size: 0.65rem;
+            color: #444;
+            float: right;
+            margin-top: 5px;
+        }
+
+        .msg.system {
+            align-self: center;
+            border: none;
+            background: transparent;
+            color: #555;
+            font-size: 0.75rem;
+            text-align: center;
+        }
+
+        .msg.alert {
+            align-self: center;
+            background: rgba(255, 51, 51, 0.1);
+            border: 1px solid var(--accent-red);
+            color: var(--accent-red);
+            text-align: center;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        /* INPUT AREA */
+        .chat-input {
+            padding: 15px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 10px;
+            background: #0d0e12;
+        }
+
+        .chat-input input {
+            flex: 1;
+        }
+
+        /* ALERTA DE COAÇÃO */
+        .duress-active {
+            border-color: var(--accent-red) !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+    <div class="header">
+        <h1>CÚPULA // CANAL_RESTRITO</h1>
+        <div class="status-badge" id="status-badge">DESCONECTADO</div>
+    </div>
+
+    <!-- TELA DE AUTENTICAÇÃO -->
+    <div id="auth-screen">
+        <div class="form-group">
+            <label for="user-select">Membro da Cúpula</label>
+            <select id="user-select">
+                <option value="Membro I">Membro I (Alfa)</option>
+                <option value="Membro II">Membro II (Beta)</option>
+                <option value="Membro III">Membro III (Gama)</option>
+                <option value="Membro IV">Membro IV (Delta)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="pass-code">Código / Desafio da Cúpula</label>
+            <input type="password" id="pass-code" placeholder="Digite a chave ou código..." autocomplete="off">
+        </div>
+
+        <button onclick="autenticar()">VERIFICAR ACESSO</button>
+    </div>
+
+    <!-- TELA DO CHAT -->
+    <div id="chat-screen">
+        <div class="chat-body">
+            <div class="sidebar">
+                <h3>Integrantes (4)</h3>
+                <ul class="member-list">
+                    <li class="member-item"><span class="dot" id="dot-Membro I"></span> Membro I</li>
+                    <li class="member-item"><span class="dot" id="dot-Membro II"></span> Membro II</li>
+                    <li class="member-item"><span class="dot" id="dot-Membro III"></span> Membro III</li>
+                    <li class="member-item"><span class="dot" id="dot-Membro IV"></span> Membro IV</li>
+                </ul>
+            </div>
+
+            <div class="messages-area" id="messages-area">
+                <div class="msg system">Canal seguro estabelecido. Mensagens configuradas para auto-destruição em 60s.</div>
+            </div>
+        </div>
+
+        <div class="chat-input">
+            <input type="text" id="message-input" placeholder="Transmitir mensagem sigilosa..." onkeydown="if(event.key==='Enter') enviarMensagem()">
+            <button onclick="enviarMensagem()">ENVIAR</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // DADOS MESTRES DA CÚPULA (Definidos previamente entre os 4)
+    const SEGREDO_GRUPO = "ORION"; // Código correto padrão
+    const CODIGO_COACAO = "9999";  // Código de coação (alerta silencioso)
+
+    let usuarioAtual = "";
+    let coacaoAtivada = false;
+
+    function autenticar() {
+        const usuarioSelect = document.getElementById('user-select').value;
+        const codigoInput = document.getElementById('pass-code').value;
+
+        if (codigoInput === SEGREDO_GRUPO) {
+            iniciarSessao(usuarioSelect, false);
+        } else if (codigoInput === CODIGO_COACAO) {
+            iniciarSessao(usuarioSelect, true);
+        } else {
+            alert("Acesso Negado: Código ou resposta de verificação incorreta.");
+            document.getElementById('pass-code').value = "";
+        }
+    }
+
+    function iniciarSessao(usuario, emergência) {
+        usuarioAtual = usuario;
+        
+        document.getElementById('auth-screen').style.display = 'none';
+        document.getElementById('chat-screen').style.display = 'flex';
+        
+        const badge = document.getElementById('status-badge');
+        badge.innerText = "SESSÃO CRIPTOGRAFADA";
+        
+        // Atualiza status do membro ativo na sidebar
+        const dot = document.getElementById(`dot-${usuario}`);
+        if(dot) dot.classList.add('online');
+
+        if (emergência) {
+            coacaoAtivada = true;
+            document.getElementById('app').classList.add('duress-active');
+            adicionarMensagemSistema("SISTEMA", "COMPROMETIMENTO DETECTADO: Canal sob vigilância ou sob coação. Procedimentos de contingência iniciados.", true);
+        } else {
+            adicionarMensagemSistema("SISTEMA", `${usuario} autenticou-se com o código de segurança.`, false);
+        }
+    }
+
+    function enviarMensagem() {
+        const input = document.getElementById('message-input');
+        const texto = input.value.trim();
+
+        if (texto === "") return;
+
+        const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        // Renderizar mensagem
+        const msgDiv = document.createElement('div');
+        msgDiv.classList.add('msg', 'me');
+        msgDiv.innerHTML = `
+            <div class="author">${usuarioAtual}</div>
+            <div>${escapeHTML(texto)}</div>
+            <div class="time">${timestamp}</div>
+        `;
+
+        const area = document.getElementById('messages-area');
+        area.appendChild(msgDiv);
+        area.scrollTop = area.scrollHeight;
+
+        input.value = "";
+
+        // Auto-destruição de mensagem após 60 segundos
+        setTimeout(() => {
+            msgDiv.remove();
+        }, 60000);
+    }
+
+    function adicionarMensagemSistema(autor, texto, eAlerta) {
+        const area = document.getElementById('messages-area');
+        const msgDiv = document.createElement('div');
+        
+        if (eAlerta) {
+            msgDiv.classList.add('msg', 'alert');
+        } else {
+            msgDiv.classList.add('msg', 'system');
+        }
+
+        msgDiv.innerText = `[${autor}]: ${texto}`;
+        area.appendChild(msgDiv);
+        area.scrollTop = area.scrollHeight;
+    }
+
+    function escapeHTML(str) {
+        return str.replace(/[&<>'"]/g, 
+            tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag] || tag)
+        );
+    }
+</script>
+
+</body>
+</html>
